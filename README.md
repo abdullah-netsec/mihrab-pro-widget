@@ -4,7 +4,7 @@
 
 **A Masjid-inspired, frameless floating desktop prayer widget for Windows, macOS, Linux, Android, and iOS.**
 
-[![License: MIT](https://img.shields.io/badge/License-MIT-d8b25c.svg?style=for-the-badge)](LICENSE)
+[![License: MIT](https://img.shields.io/badge/License-MIT-d8b25c.svg?style=for-the-badge)](mihrab-pro-widget-complete/mihrab-pro-widget/LICENSE)
 [![Platform](https://img.shields.io/badge/Platform-Windows%20%7C%20macOS%20%7C%20Linux%20%7C%20iOS%20%7C%20Android-11382c.svg?style=for-the-badge)](#installation)
 [![Prayer API](https://img.shields.io/badge/Prayer%20Times-AlAdhan%20Live%20API-2dd4bf.svg?style=for-the-badge)](#features)
 [![Zero Bloat](https://img.shields.io/badge/Size-%3C%2025%20KB%20Core-f2d58a.svg?style=for-the-badge)](#quick-start)
@@ -102,14 +102,17 @@ npm run build:linux
 
 ```text
 mihrab-pro-widget/
-├── assets/
-│   ├── screenshot-main.png     # Floating Masjid widget showcase
-│   └── screenshot-log.png      # 7-day log, Qibla & settings showcase
-├── index.html                  # Complete self-contained Mihrab Pro Widget UI & logic
-├── main.js                     # Frameless transparent Electron desktop host
-├── package.json                # Cross-platform build scripts (Win / Mac / Linux)
-├── LICENSE                     # MIT License
-└── README.md                   # Documentation
+├── README.md                         # Main repository documentation
+└── mihrab-pro-widget-complete/
+    └── mihrab-pro-widget/
+        ├── assets/
+        │   ├── screenshot-main.png   # Floating Masjid widget showcase
+        │   └── screenshot-log.png    # 7-day log, Qibla & settings showcase
+        ├── index.html                # Complete self-contained Mihrab Pro Widget UI & logic
+        ├── main.js                   # Frameless transparent Electron desktop host
+        ├── package.json              # Cross-platform build scripts (Win / Mac / Linux)
+        ├── LICENSE                   # MIT License
+        └── README.md                 # Project-specific documentation
 ```
 
 ---
