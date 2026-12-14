@@ -1,0 +1,25 @@
+{
+  "name": "mihrab-pro-widget",
+  "version": "1.0.0",
+  "description": "Masjid-inspired cross-platform floating desktop prayer widget with live Adhan & Iqama countdowns, Qibla compass, and 7-day Salah accountability tracker.",
+  "main": "main.js",
+  "scripts": {
+    "start": "electron .",
+    "build:win": "electron-builder --win nsis",
+    "build:mac": "electron-builder --mac dmg",
+    "build:linux": "electron-builder --linux AppImage"
+  },
+  "keywords": ["prayer-times", "adhan", "iqama", "islamic", "desktop-widget", "mihrab", "qibla"],
+  "license": "MIT",
+  "devDependencies": {
+    "electron": "^33.0.0",
+    "electron-builder": "^25.1.8"
+  },
+  "build": {
+    "appId": "app.mihrab.pro.widget",
+    "productName": "Mihrab Pro Widget",
+    "win": { "target": "nsis" },
+    "mac": { "target": "dmg", "category": "public.app-category.lifestyle" },
+    "linux": { "target": "AppImage", "category": "Utility" }
+  }
+}

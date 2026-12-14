@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mihrab Pro Widget — محراب برو</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=Cinzel:wght@600;700&family=Plus+Jakarta+Sans:wght@400;500;600;700&family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --emerald-deep: #0b261e;
+      --emerald-mid: #11382c;
+      --emerald-card: #154436;
+      --emerald-glass: rgba(15, 49, 39, 0.88);
+      --gold: #d8b25c;
+      --gold-light: #f2d58a;
+      --gold-dim: rgba(216, 178, 92, 0.32);
+      --text-main: #f5f7f6;
+      --text-muted: #9eb7ae;
+      --success: #2dd4bf;
+      --late: #f59e0b;
+      --missed: #f43f5e;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    body {
+      background: transparent;
+      font-family: 'Tajawal', 'Plus Jakarta Sans', sans-serif;
+      color: var(--text-main);
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+      min-height: 100vh;
+      padding: 12px;
+      overflow-x: hidden;
+    }
+
+    /* Masjid Silhouette Widget Container */
+    .masjid-widget {
+      width: 460px;
+      max-width: 100%;
+      position: relative;
+      filter: drop-shadow(0 24px 48px rgba(0, 0, 0, 0.65));
+      transition: all 0.3s ease;
+    }
+
+    /* Architectural Masjid Crown (Dome + Crescent + Minarets) */
+    .masjid-crown {
+      width: 100%;
+      height: 92px;
+      display: block;
+      cursor: grab;
+      -webkit-app-region: drag;
+    }
+    .masjid-crown:active { cursor: grabbing; }
+
+    /* Main Widget Body with 8-Pointed Islamic Star Lattice */
+    .widget-body {
+      background-color: var(--emerald-mid);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(216, 178, 92, 0.14), transparent 60%),
+        url("data:image/svg+xml,%3Csvg width='64' height='64' viewBox='0 0 64 64' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%23d8b25c' stroke-opacity='0.09' stroke-width='1'%3E%3Crect x='16' y='16' width='32' height='32'/%3E%3Crect x='16' y='16' width='32' height='32' transform='rotate(45 32 32)'/%3E%3Ccircle cx='32' cy='32' r='8'/%3E%3C/g%3E%3C/svg%3E");
+      border: 1.5px solid var(--gold-dim);
+      border-top: none;
+      border-radius: 0 0 24px 24px;
+      display: grid;
+      grid-template-columns: 1fr 64px;
+      overflow: hidden;
+      backdrop-filter: blur(18px);
+    }
+
+    /* Left/Center Main Column */
+    .main-pane {
+      padding: 14px 16px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    /* Right Vertical Navigation Rail (Matches Mihrab UI) */
+    .side-rail {
+      background: rgba(8, 28, 22, 0.72);
+      border-inline-start: 1px solid var(--gold-dim);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 14px 6px;
+      gap: 14px;
+      -webkit-app-region: no-drag;
+    }
+    .crescent-badge {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      background: radial-gradient(circle, rgba(216,178,92,0.28), rgba(216,178,92,0.06));
+      border: 1px solid var(--gold);
+      display: grid;
+      place-items: center;
+      color: var(--gold-light);
+      font-size: 18px;
+      box-shadow: 0 0 14px rgba(216,178,92,0.25);
+    }
+    .rail-btn {
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 12px;
+      color: var(--text-muted);
+      width: 52px;
+      padding: 7px 2px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      font-family: inherit;
+      font-size: 10.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .rail-btn:hover, .rail-btn.active {
+      color: var(--gold-light);
+      background: rgba(216, 178, 92, 0.14);
+      border-color: var(--gold-dim);
+    }
+    .rail-btn svg { width: 18px; height: 18px; }
+    .lang-pill {
+      margin-top: auto;
+      background: rgba(216, 178, 92, 0.16);
+      border: 1px solid var(--gold);
+      color: var(--gold-light);
+      border-radius: 999px;
+      padding: 4px 9px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    /* Kaaba Sanctuary Hero Card */
+    .hero-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      min-height: 192px;
+      border: 1px solid var(--gold-dim);
+      padding: 14px 16px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background-size: cover;
+      background-position: center;
+    }
+    .hero-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(180deg, rgba(7, 25, 19, 0.55) 0%, rgba(7, 25, 19, 0.86) 100%);
+      z-index: 0;
+    }
+    .hero-card > * { position: relative; z-index: 1; }
+
+    /* Sanctuary Theme Backgrounds */
+    .bg-mecca {
+      background-image: linear-gradient(135deg, #0d2b22, #1c2826);
+    }
+    .bg-medina {
+      background-image: linear-gradient(135deg, #103528, #1f3b2c);
+    }
+    .bg-mosque {
+      background-image: linear-gradient(135deg, #0b2229, #133638);
+    }
+
+    .hero-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .hijri-tag {
+      color: var(--gold-light);
+      font-family: 'Amiri', serif;
+      font-size: 14px;
+      font-weight: 700;
+    }
+    .loc-pill {
+      background: rgba(11, 38, 30, 0.72);
+      border: 1px solid var(--gold-dim);
+      backdrop-filter: blur(8px);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      color: var(--text-main);
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+
+    .hero-center {
+      text-align: start;
+      margin: 8px 0;
+    }
+    .next-label {
+      font-size: 11.5px;
+      color: var(--gold-light);
+      letter-spacing: 0.4px;
+    }
+    .next-prayer-name {
+      font-family: 'Amiri', serif;
+      font-size: 32px;
+      font-weight: 700;
+      line-height: 1.1;
+      display: flex;
+      align-items: baseline;
+      gap: 8px;
+    }
+    .next-prayer-name span.en {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 15px;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+    .countdown-timer {
+      font-variant-numeric: tabular-nums;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      font-size: 38px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #ffffff;
+      text-shadow: 0 2px 14px rgba(0, 0, 0, 0.45);
+    }
+
+    .hero-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-top: 1px solid rgba(255,255,255,0.12);
+      padding-top: 8px;
+      font-size: 12px;
+      color: var(--text-muted);
+    }
+    .hero-footer strong { color: var(--gold-light); font-weight: 700; }
+
+    /* Sub-bar Controls */
+    .meta-strip {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      padding: 0 4px;
+    }
+    .compact-toggle {
+      background: rgba(216, 178, 92, 0.12);
+      border: 1px solid var(--gold-dim);
+      color: var(--gold-light);
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+    }
+
+    /* Daily Prayer Schedule Card */
+    .schedule-card {
+      background: rgba(11, 38, 30, 0.72);
+      border: 1px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 12px;
+    }
+    .schedule-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--gold-light);
+    }
+    .prayer-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr 0.85fr auto;
+      align-items: center;
+      padding: 8px 10px;
+      border-radius: 11px;
+      margin-bottom: 6px;
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid transparent;
+      transition: all 0.2s ease;
+    }
+    .prayer-row.active-next {
+      background: rgba(216, 178, 92, 0.13);
+      border-color: var(--gold-dim);
+    }
+    .p-name { display: flex; flex-direction: column; }
+    .p-name strong { font-size: 15px; font-weight: 700; }
+    .p-name small { font-size: 11px; color: var(--text-muted); }
+    .p-time { font-size: 12.5px; font-variant-numeric: tabular-nums; }
+    .p-time span { display: block; font-size: 10px; color: var(--text-muted); }
+
+    .status-chip {
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      border: 1px solid rgba(255,255,255,0.16);
+      background: rgba(255,255,255,0.06);
+      color: var(--text-muted);
+      cursor: pointer;
+      min-width: 68px;
+      text-align: center;
+    }
+    .status-chip.prayed { background: rgba(45, 212, 191, 0.18); border-color: var(--success); color: var(--success); }
+    .status-chip.late { background: rgba(245, 158, 11, 0.18); border-color: var(--late); color: var(--late); }
+    .status-chip.missed { background: rgba(244, 63, 94, 0.18); border-color: var(--missed); color: var(--missed); }
+
+    /* Views */
+    .view-panel { display: none; }
+    .view-panel.active { display: flex; flex-direction: column; gap: 12px; }
+
+    /* Log & Settings Panels */
+    .panel-box {
+      background: rgba(11, 38, 30, 0.78);
+      border: 1px solid var(--gold-dim);
+      border-radius: 16px;
+      padding: 14px;
+    }
+    .panel-title { font-size: 14px; font-weight: 700; color: var(--gold-light); margin-bottom: 10px; }
+    .matrix-grid {
+      display: grid;
+      grid-template-columns: 74px repeat(5, 1fr);
+      gap: 6px;
+      align-items: center;
+      font-size: 11px;
+      text-align: center;
+    }
+    .cell-dot {
+      height: 26px;
+      border-radius: 7px;
+      display: grid;
+      place-items: center;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid rgba(255,255,255,0.1);
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .cell-dot.prayed { background: rgba(45, 212, 191, 0.22); color: var(--success); border-color: var(--success); }
+    .cell-dot.late { background: rgba(245, 158, 11, 0.22); color: var(--late); border-color: var(--late); }
+    .cell-dot.missed { background: rgba(244, 63, 94, 0.22); color: var(--missed); border-color: var(--missed); }
+
+    .setting-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 10px;
+      font-size: 12.5px;
+      gap: 8px;
+    }
+    input[type="text"], select {
+      background: rgba(7, 25, 19, 0.85);
+      border: 1px solid var(--gold-dim);
+      color: var(--text-main);
+      padding: 6px 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-size: 12px;
+    }
+    .btn-gold {
+      background: linear-gradient(135deg, var(--gold), #b9913b);
+      color: #091d16;
+      border: none;
+      padding: 7px 12px;
+      border-radius: 9px;
+      font-weight: 700;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .tasbih-circle {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      margin: 10px auto;
+      border: 2px solid var(--gold);
+      background: radial-gradient(circle, rgba(216,178,92,0.2), rgba(11,38,30,0.9));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      box-shadow: 0 0 24px rgba(216,178,92,0.2);
+    }
+    .tasbih-circle strong { font-size: 28px; color: var(--gold-light); }
+  </style>
+</head>
+<body>
+  <div class="masjid-widget" id="widgetRoot">
+    <!-- Masjid Architectural Crown (Dome + Crescent + Twin Minarets) -->
+    <svg class="masjid-crown" viewBox="0 0 460 92" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="domeGrad" x1="0" y1="0" x2="0" y2="1">
+          <stop offset="0%" stop-color="#1b5442"/>
+          <stop offset="100%" stop-color="#11382c"/>
+        </linearGradient>
+        <linearGradient id="goldStroke" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0%" stop-color="#f2d58a"/>
+          <stop offset="100%" stop-color="#b9913b"/>
+        </linearGradient>
+      </defs>
+      <!-- Left Minaret -->
+      <rect x="18" y="34" width="22" height="58" fill="url(#domeGrad)" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <path d="M16 34 Q29 14 42 34 Z" fill="url(#domeGrad)" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <line x1="29" y1="8" x2="29" y2="16" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <circle cx="29" cy="7" r="2.5" fill="#f2d58a"/>
+      <!-- Right Minaret -->
+      <rect x="420" y="34" width="22" height="58" fill="url(#domeGrad)" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <path d="M418 34 Q431 14 444 34 Z" fill="url(#domeGrad)" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <line x1="431" y1="8" x2="431" y2="16" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <circle cx="431" cy="7" r="2.5" fill="#f2d58a"/>
+      <!-- Base Parapet -->
+      <path d="M1 92 L1 68 L145 68 Q230 14 315 68 L459 68 L459 92 Z" fill="url(#domeGrad)" stroke="url(#goldStroke)" stroke-width="1.5"/>
+      <!-- Central Dome Finial & Crescent -->
+      <line x1="230" y1="12" x2="230" y2="28" stroke="url(#goldStroke)" stroke-width="2"/>
+      <path d="M233 5 A6 6 0 1 0 233 15 A4.5 4.5 0 1 1 233 5 Z" fill="#f2d58a"/>
+      <!-- Decorative Dome Ribbing -->
+      <path d="M175 68 Q230 24 285 68" fill="none" stroke="url(#goldStroke)" stroke-opacity="0.45" stroke-width="1"/>
+      <path d="M202 68 Q230 30 258 68" fill="none" stroke="url(#goldStroke)" stroke-opacity="0.45" stroke-width="1"/>
+    </svg>
+
+    <div class="widget-body">
+      <div class="main-pane">
+        <!-- VIEW 1: TODAY (اليوم) -->
+        <div class="view-panel active" id="view-today">
+          <div class="hero-card bg-mecca" id="heroCard">
+            <div class="hero-top">
+              <div class="hijri-tag" id="hijriDate">٥ جمادى الأولى ١٤٤٨</div>
+              <div class="loc-pill" onclick="detectGPS()" title="Click to refresh GPS location">
+                <span>⌖</span>
+                <span id="cityLabel">Riyadh, Saudi Arabia</span>
+              </div>
+            </div>
+
+            <div class="hero-center">
+              <div class="next-label" data-i18n="nextPrayer">الصلاة القادمة</div>
+              <div class="next-prayer-name">
+                <span id="nextNameAr">العصر</span>
+                <span class="en" id="nextNameEn">Asr</span>
+              </div>
+              <div class="countdown-timer" id="countdownDisplay">02:19:37</div>
+            </div>
+
+            <div class="hero-footer">
+              <div><span data-i18n="adhan">الأذان</span>: <strong id="nextAdhanTime">14:47</strong> &nbsp;|&nbsp; <span data-i18n="iqama">الإقامة</span>: <strong id="nextIqamaTime">15:07</strong></div>
+              <div id="qiblaReadout">🧭 244° WSW</div>
+            </div>
+          </div>
+
+          <div class="meta-strip">
+            <button class="compact-toggle" onclick="toggleCompact()" id="compactBtn">⌘ عرض الودجت</button>
+            <span id="gregorianDate">Monday, Dec 14, 2026</span>
+          </div>
+
+          <div class="schedule-card" id="scheduleCard">
+            <div class="schedule-header">
+              <span data-i18n="todayTimes">مواقيت اليوم</span>
+              <span style="font-size:11px; color:var(--text-muted);" id="streakBadge">🔥 7-Day Streak</span>
+            </div>
+            <div id="prayerRows"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 2: ADHKAR & TASBIH (الأذكار) -->
+        <div class="view-panel" id="view-adhkar">
+          <div class="panel-box">
+            <div class="panel-title" data-i18n="adhkarTitle">أذكار بعد الصلاة والتسبيح</div>
+            <p style="font-family:'Amiri',serif; font-size:19px; line-height:1.7; text-align:center; color:#f2d58a; margin:8px 0;">
+              سُبْحَانَ اللَّهِ وَبِحَمْدِهِ ، سُبْحَانَ اللَّهِ الْعَظِيمِ
+            </p>
+            <div class="tasbih-circle" onclick="incrementTasbih()">
+              <strong id="tasbihCount">0</strong>
+              <span style="font-size:11px; color:var(--text-muted);">/ 33</span>
+            </div>
+            <div style="text-align:center;">
+              <button class="compact-toggle" onclick="resetTasbih()">Reset Counter</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- VIEW 3: 7-DAY PRAYER LOG (السجل) -->
+        <div class="view-panel" id="view-log">
+          <div class="panel-box">
+            <div class="panel-title" data-i18n="logTitle">سجل الصلوات الأسبوعي (اضغط للتحديث)</div>
+            <div class="matrix-grid" id="logMatrix"></div>
+          </div>
+        </div>
+
+        <!-- VIEW 4: SETTINGS (الإعدادات) -->
+        <div class="view-panel" id="view-settings">
+          <div class="panel-box">
+            <div class="panel-title" data-i18n="settingsTitle">الإعدادات والتنبيهات</div>
+            <div class="setting-row">
+              <span>Location / المدينة</span>
+              <div style="display:flex; gap:6px;">
+                <input type="text" id="cityInput" placeholder="e.g. Makkah, London" style="width:130px;" />
+                <button class="btn-gold" onclick="searchCity()">Set</button>
+              </div>
+            </div>
+            <div class="setting-row">
+              <span>Sanctuary Theme</span>
+              <select id="bgSelect" onchange="changeBg(this.value)">
+                <option value="bg-mecca">Mecca — الكعبة المشرفة</option>
+                <option value="bg-medina">Medina — المسجد النبوي</option>
+                <option value="bg-mosque">Grand Mosque — المسجد</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Iqama Offset (mins)</span>
+              <select id="iqamaOffset" onchange="saveSettings()">
+                <option value="10">+10 min</option>
+                <option value="15">+15 min</option>
+                <option value="20" selected>+20 min</option>
+                <option value="25">+25 min</option>
+              </select>
+            </div>
+            <div class="setting-row">
+              <span>Audio & Desktop Alerts</span>
+              <div style="display:flex; gap:6px;">
+                <button class="btn-gold" onclick="playChime('adhan')">▶ Adhan</button>
+                <button class="compact-toggle" onclick="playChime('iqama')">▶ Iqama</button>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Vertical Navigation Rail -->
+      <aside class="side-rail">
+        <div class="crescent-badge">☪</div>
+        <button class="rail-btn active" onclick="switchView('today', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+          <span>اليوم</span>
+        </button>
+        <button class="rail-btn" onclick="switchView('adhkar', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/></svg>
+          <span>الأذكار</span>
+        </button>
+        <button class="rail-btn" onclick="switchView('log', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M9 12l2 2 4-4"/></svg>
+          <span>السجل</span>
+        </button>
+        <button class="rail-btn" onclick="switchView('settings', this)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1Z"/></svg>
+          <span>الإعدادات</span>
+        </button>
+        <button class="lang-pill" onclick="toggleLang()" id="langBtn">EN | ع</button>
+      </aside>
+    </div>
+  </div>
+
+  <script>
+    const PRAYERS = [
+      { id: 'Fajr', ar: 'الفجر', en: 'Fajr', defaultTime: '05:06' },
+      { id: 'Dhuhr', ar: 'الظهر', en: 'Dhuhr', defaultTime: '11:48' },
+      { id: 'Asr', ar: 'العصر', en: 'Asr', defaultTime: '14:47' },
+      { id: 'Maghrib', ar: 'المغرب', en: 'Maghrib', defaultTime: '17:05' },
+      { id: 'Isha', ar: 'العشاء', en: 'Isha', defaultTime: '18:35' }
+    ];
+
+    let state = {
+      lang: 'ar',
+      city: 'Riyadh, Saudi Arabia',
+      lat: 24.7136,
+      lon: 46.6753,
+      iqamaOffset: 20,
+      timings: { Fajr: '05:06', Dhuhr: '11:48', Asr: '14:47', Maghrib: '17:05', Isha: '18:35' },
+      logs: JSON.parse(localStorage.getItem('mihrab_logs') || '{}'),
+      tasbih: 0,
+      compact: false
+    };
+
+    const todayKey = () => new Date().toISOString().slice(0, 10);
+
+    function addMinutes(timeStr, mins) {
+      const [h, m] = timeStr.split(':').map(Number);
+      const total = (h * 60 + m + mins) % 1440;
+      return `${String(Math.floor(total / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`;
+    }
+
+    function renderPrayers() {
+      const container = document.getElementById('prayerRows');
+      const dayLog = state.logs[todayKey()] || {};
+      const nextId = getNextPrayer().id;
+      container.innerHTML = PRAYERS.map(p => {
+        const adhan = state.timings[p.id] || p.defaultTime;
+        const iqama = addMinutes(adhan, Number(state.iqamaOffset));
+        const st = dayLog[p.id] || 'none';
+        const label = st === 'prayed' ? '✓ صليت' : st === 'late' ? '⏰ متأخر' : st === 'missed' ? '✕ فاتت' : 'تسجيل';
+        return `
+          <div class="prayer-row ${p.id === nextId ? 'active-next' : ''}">
+            <div class="p-name">
+              <strong>${p.ar}</strong>
+              <small>${p.en}</small>
+            </div>
+            <div class="p-time">${adhan}<span>الأذان</span></div>
+            <div class="p-time">${iqama}<span>الإقامة</span></div>
+            <button class="status-chip ${st}" onclick="cycleStatus('${todayKey()}', '${p.id}')">${label}</button>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function cycleStatus(dateKey, prayerId) {
+      const order = ['none', 'prayed', 'late', 'missed'];
+      if (!state.logs[dateKey]) state.logs[dateKey] = {};
+      const cur = state.logs[dateKey][prayerId] || 'none';
+      state.logs[dateKey][prayerId] = order[(order.indexOf(cur) + 1) % order.length];
+      localStorage.setItem('mihrab_logs', JSON.stringify(state.logs));
+      renderPrayers();
+      renderMatrix();
+    }
+
+    function renderMatrix() {
+      const grid = document.getElementById('logMatrix');
+      let html = '<div>Day</div>' + PRAYERS.map(p => `<div>${p.ar}</div>`).join('');
+      for (let i = 6; i >= 0; i--) {
+        const d = new Date();
+        d.setDate(d.getDate() - i);
+        const key = d.toISOString().slice(0, 10);
+        const dayLabel = d.toLocaleDateString('en-US', { weekday: 'short' });
+        html += `<div style="color:var(--text-muted);">${dayLabel}</div>`;
+        PRAYERS.forEach(p => {
+          const st = (state.logs[key] || {})[p.id] || 'none';
+          const icon = st === 'prayed' ? '✓' : st === 'late' ? '⏰' : st === 'missed' ? '✕' : '·';
+          html += `<div class="cell-dot ${st}" onclick="cycleStatus('${key}', '${p.id}')">${icon}</div>`;
+        });
+      }
+      grid.innerHTML = html;
+    }
+
+    function getNextPrayer() {
+      const now = new Date();
+      const nowSec = now.getHours() * 3600 + now.getMinutes() * 60 + now.getSeconds();
+      for (const p of PRAYERS) {
+        const [h, m] = (state.timings[p.id] || p.defaultTime).split(':').map(Number);
+        const pSec = h * 3600 + m * 60;
+        if (pSec > nowSec) return { ...p, diffSec: pSec - nowSec };
+      }
+      const [fh, fm] = (state.timings.Fajr || '05:06').split(':').map(Number);
+      return { ...PRAYERS[0], diffSec: (86400 - nowSec) + fh * 3600 + fm * 60 };
+    }
+
+    function updateCountdown() {
+      const next = getNextPrayer();
+      const hrs = String(Math.floor(next.diffSec / 3600)).padStart(2, '0');
+      const mins = String(Math.floor((next.diffSec % 3600) / 60)).padStart(2, '0');
+      const secs = String(next.diffSec % 60).padStart(2, '0');
+      document.getElementById('countdownDisplay').textContent = `${hrs}:${mins}:${secs}`;
+      document.getElementById('nextNameAr').textContent = next.ar;
+      document.getElementById('nextNameEn').textContent = next.en;
+      const adhan = state.timings[next.id] || next.defaultTime;
+      document.getElementById('nextAdhanTime').textContent = adhan;
+      document.getElementById('nextIqamaTime').textContent = addMinutes(adhan, Number(state.iqamaOffset));
+      if (next.diffSec === 1) {
+        playChime('adhan');
+        if ('Notification' in window && Notification.permission === 'granted') {
+          new Notification(`حان الآن موعد أذان ${next.ar}`, { body: `${next.en} Adhan — ${state.city}` });
+        }
+      }
+    }
+
+    async function fetchTimes(lat, lon) {
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timings?latitude=${lat}&longitude=${lon}&method=4`);
+        const json = await res.json();
+        if (json.data) {
+          state.timings = json.data.timings;
+          const h = json.data.date.hijri;
+          document.getElementById('hijriDate').textContent = `${h.day} ${h.month.ar} ${h.year}`;
+          renderPrayers();
+        }
+      } catch (e) { /* Offline fallback kept */ }
+    }
+
+    function detectGPS() {
+      if (!navigator.geolocation) return;
+      navigator.geolocation.getCurrentPosition(pos => {
+        state.lat = pos.coords.latitude;
+        state.lon = pos.coords.longitude;
+        document.getElementById('cityLabel').textContent = `${state.lat.toFixed(2)}°, ${state.lon.toFixed(2)}°`;
+        fetchTimes(state.lat, state.lon);
+      });
+    }
+
+    async function searchCity() {
+      const q = document.getElementById('cityInput').value.trim();
+      if (!q) return;
+      try {
+        const res = await fetch(`https://api.aladhan.com/v1/timingsByAddress?address=${encodeURIComponent(q)}&method=4`);
+        const json = await res.json();
+        if (json.data) {
+          state.city = q;
+          state.timings = json.data.timings;
+          document.getElementById('cityLabel').textContent = q;
+          renderPrayers();
+        }
+      } catch (e) {}
+    }
+
+    function playChime(type) {
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const notes = type === 'adhan' ? [293.66, 311.13, 392.0, 440.0, 392.0] : [440.0, 523.25, 587.33];
+      notes.forEach((freq, idx) => {
+        const osc = ctx.createOscillator();
+        const gain = ctx.createGain();
+        osc.type = 'sine';
+        osc.frequency.value = freq;
+        gain.gain.setValueAtTime(0.18, ctx.currentTime + idx * 0.35);
+        gain.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime + idx * 0.35 + 0.5);
+        osc.connect(gain);
+        gain.connect(ctx.destination);
+        osc.start(ctx.currentTime + idx * 0.35);
+        osc.stop(ctx.currentTime + idx * 0.35 + 0.55);
+      });
+    }
+
+    function switchView(view, btn) {
+      document.querySelectorAll('.view-panel').forEach(p => p.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+      document.querySelectorAll('.rail-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+    }
+
+    function toggleCompact() {
+      state.compact = !state.compact;
+      document.getElementById('scheduleCard').style.display = state.compact ? 'none' : 'block';
+    }
+
+    function toggleLang() {
+      state.lang = state.lang === 'ar' ? 'en' : 'ar';
+      document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+    }
+
+    function changeBg(cls) {
+      const card = document.getElementById('heroCard');
+      card.classList.remove('bg-mecca', 'bg-medina', 'bg-mosque');
+      card.classList.add(cls);
+    }
+
+    function saveSettings() {
+      state.iqamaOffset = Number(document.getElementById('iqamaOffset').value);
+      renderPrayers();
+    }
+
+    function incrementTasbih() {
+      state.tasbih = (state.tasbih + 1) % 34;
+      document.getElementById('tasbihCount').textContent = state.tasbih;
+    }
+    function resetTasbih() {
+      state.tasbih = 0;
+      document.getElementById('tasbihCount').textContent = 0;
+    }
+
+    if ('Notification' in window && Notification.permission === 'default') {
+      Notification.requestPermission();
+    }
+    renderPrayers();
+    renderMatrix();
+    fetchTimes(state.lat, state.lon);
+    setInterval(updateCountdown, 1000);
+  </script>
+</body>
+</html>
